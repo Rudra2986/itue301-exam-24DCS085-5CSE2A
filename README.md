@@ -57,14 +57,14 @@ The `Customer`, `Hub` and `Parcel` collections use timestamps. Each parcel refer
 
 ## Task 2 bundle measurement
 
-Measured with `npm run build` in the same checkout and Vite version. The first build imported AgentPanel eagerly. The second used a lazy route with Suspense.
+Measured on the redesigned frontend with the same Vite version and API URL. The eager build replaced the AgentPanel import during compilation. The production build used the lazy route with Suspense.
 
 | Build | Main JS | Gzip | AgentPanel chunk |
 | --- | ---: | ---: | ---: |
-| Eager import | 270.94 kB | 85.85 kB | Included in main JS |
-| Lazy import | 270.95 kB | 86.20 kB | 1.38 kB (0.69 kB gzip) |
+| Eager import | 275.39 kB | 86.89 kB | Included in main JS |
+| Lazy import | 274.85 kB | 87.16 kB | 1.83 kB (0.82 kB gzip) |
 
-The main bundle increased by 0.01 kB in this build, while the browser can defer fetching the separate AgentPanel file until an agent opens the route.
+Lazy loading reduced the uncompressed main JS by 0.54 kB. Main gzip size increased by 0.27 kB. The browser deferred the separate AgentPanel file until an agent opened the route.
 
 ## Task 5 cache measurement
 
