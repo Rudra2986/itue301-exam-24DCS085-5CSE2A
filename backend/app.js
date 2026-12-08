@@ -9,6 +9,8 @@ import requestLogger from './middleware/requestLogger.js';
 import authGuard from './middleware/authGuard.js';
 import authorize from './middleware/authorize.js';
 import validateParcel from './middleware/validateParcel.js';
+import notFound from './middleware/notFound.js';
+import errorHandler from './middleware/errorHandler.js';
 import parcelEvents from './events/parcelEvents.js';
 
 const app = express();
@@ -119,20 +121,7 @@ api.patch('/parcels/:id/status', authGuard, authorize('agent'), async (req, res)
 });
 
 app.use('/api/v1', api);
-app.use((_req, res) => fail(res, 404, 'Route not found.'));
-app.use((error, _req, res, _next) => {
-  if (error.name === 'ValidationError') {
-    return res.status(400).json({
-      success: false, message: 'Validation failed.',
-      errors: Object.values(error.errors).map(({ message }) => message),
-    });
-  }
-  if (error.code === 11000) return fail(res, 409, 'That value is already in use.');
-  if (error.name === 'CastError') return fail(res, 400, 'Invalid ID or field value.');
-  if (error.type === 'entity.parse.failed') return fail(res, 400, 'Invalid JSON body.');
-  if (error.status === 413) return fail(res, 413, 'Request body is too large.');
-  console.error(error);
-  fail(res, 500, 'An unexpected server error occurred.');
-});
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;

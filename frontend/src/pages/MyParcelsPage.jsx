@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 import ParcelCard from '../components/ParcelCard';
+import ParcelJourney from '../components/ParcelJourney';
 
 const statuses = ['booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'];
 
@@ -14,6 +15,8 @@ export default function MyParcelsPage() {
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,23 +44,49 @@ export default function MyParcelsPage() {
     }
   }
 
-  const visible = parcels.filter((parcel) => filter === 'all' || parcel.status === filter);
+  const search = query.trim().toLowerCase();
+  const visible = parcels.filter((parcel) => {
+    const matchesStatus = filter === 'all' || parcel.status === filter;
+    const matchesSearch = parcel.trackingId.toLowerCase().includes(search)
+      || parcel.destinationCity.toLowerCase().includes(search);
+    return matchesStatus && matchesSearch;
+  });
+  const selected = visible.find((parcel) => parcel.trackingId === selectedId)
+    ?? visible.find((parcel) => parcel.status !== 'cancelled')
+    ?? visible[0];
   return (
     <section>
-      <div className="page-heading">
-        <h1>My parcels</h1>
+      <div className="page-heading heading-with-action">
+        <div>
+          <h1>My parcels</h1>
+          <p>Track your deliveries and manage booked parcels.</p>
+        </div>
         <Link className="primary" to="/book">Book a parcel</Link>
       </div>
-      <label className="filter">Status<select value={filter} onChange={(event) => setFilter(event.target.value)}>
-        <option value="all">All</option>
-        {statuses.map((status) => <option key={status} value={status}>{status.replaceAll('-', ' ')}</option>)}
-      </select></label>
+      {!loading && !error && selected && <ParcelJourney parcel={selected} />}
+      <div className="parcel-toolbar">
+        <label className="parcel-search">
+          Find a parcel
+          <input type="search" value={query} placeholder="Tracking ID or destination"
+            onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <label className="filter">Status<select value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <option value="all">All</option>
+          {statuses.map((status) => <option key={status} value={status}>{status.replaceAll('-', ' ')}</option>)}
+        </select></label>
+        {!loading && !error && <p className="result-count">{visible.length} of {parcels.length} parcels</p>}
+      </div>
       {loading && <p role="status">Loading your parcels…</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {actionError && <p role="alert" className="error">{actionError}</p>}
       {!loading && !error && (visible.length
-        ? <div className="parcel-grid">{visible.map((parcel) => <ParcelCard key={parcel.trackingId} {...parcel} onCancel={cancel} />)}</div>
-        : <p className="panel">{filter === 'all' ? 'You have no parcels yet.' : 'No parcels match this status.'}</p>)}
+        ? <div className="parcel-grid">
+            {visible.map((parcel) => (
+              <ParcelCard key={parcel.trackingId} {...parcel} onCancel={cancel}
+                onSelect={setSelectedId} selected={parcel.trackingId === selected.trackingId} />
+            ))}
+          </div>
+        : <p className="panel">{parcels.length ? 'No parcels match your filters.' : 'You have no parcels yet.'}</p>)}
     </section>
   );
 }

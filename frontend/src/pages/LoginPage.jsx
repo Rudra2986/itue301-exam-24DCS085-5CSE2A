@@ -30,8 +30,12 @@ export default function LoginPage() {
   return (
     <div className="login-layout">
       <section className="login-intro">
-        <h1>Book and track your parcels</h1>
-        <p>Book a delivery, keep your tracking ID and check its progress in My parcels.</p>
+        <h1>Book and track parcels</h1>
+        <p className="intro-summary">Choose a hub and delivery service, then follow your parcel from booking to delivery.</p>
+        <dl className="login-notes">
+          <dt>Customers</dt><dd>Book shipments and check their progress in My parcels.</dd>
+          <dt>Delivery agents</dt><dd>Use your agent account to update parcel status.</dd>
+        </dl>
       </section>
       <section className="panel">
         <h2>{registering ? 'Create your account' : 'Sign in'}</h2>
