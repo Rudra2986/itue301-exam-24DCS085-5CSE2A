@@ -79,6 +79,19 @@ End-to-end timings from a local Node HTTP client against MongoDB. Each pair star
 
 The mean cached request came back 3.60 ms faster in this local run.
 
+### Thunder Client captures
+
+The screenshots confirm the following timings for GET /api/v1/hubs through the response X-Cache header.
+
+| Sample | MISS (ms) | HIT (ms) |
+| --- | ---: | ---: |
+| 1 | 10 | 9 |
+| 2 | 10 | 5 |
+| 3 | 17 | 4 |
+| Average | 12.33 | 6.00 |
+
+Thunder Client captured one additional 16 ms GET response with the body tab open. Its cache status is unconfirmed, so it is excluded. Across the three confirmed readings of each type, HITs averaged 6.33 ms faster than MISSes.
+
 ### Scaling to three API instances
 
 Each process holds its own hub cache, so an update can leave the other instances serving stale data until their TTL expires.
